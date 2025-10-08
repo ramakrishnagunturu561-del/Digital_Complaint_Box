@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - Digital Complaint Box</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #43cea2, #185a9d);
+      color: #fff;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background: rgba(0,0,0,0.3);
+      padding: 15px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    table {
+      width: 90%;
+      margin: 20px auto;
+      border-collapse: collapse;
+      background: #fff;
+      color: #000;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+
+    th {
+      background: #185a9d;
+      color: white;
+    }
+
+    tr:hover {
+      background-color: #f1f1f1;
+    }
+
+    .refresh-btn {
+      display: block;
+      margin: 15px auto;
+      background: #43cea2;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .refresh-btn:hover {
+      background: #2e8b57;
+    }
+  </style>
+</head>
+<body>
+  <header>Admin Dashboard - Digital Complaint Box</header>
+
+  <button class="refresh-btn" id="refreshBtn">🔄 Refresh Complaints</button>
+
+  <table id="complaintsTable">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Sector</th>
+        <th>Complaint</th>
+        <th>Time</th>
+      </tr>
+    </thead>
+    <tbody id="complaintsBody">
+      <tr><td colspan="5" style="text-align:center;">Loading complaints...</td></tr>
+    </tbody>
+  </table>
+
+  <script type="module">
+    // Import Firebase SDKs
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
+
+    // Firebase config (same as your index.html)
+    const firebaseConfig = {
+      apiKey: "AIzaSyAhP7slC5m4JABxlkKI-Xqlcvanf-DAtB8",
+      authDomain: "digital-complaint-box-cf4f3.firebaseapp.com",
+      databaseURL: "https://digital-complaint-box-cf4f3-default-rtdb.firebaseio.com",
+      projectId: "digital-complaint-box-cf4f3",
+      storageBucket: "digital-complaint-box-cf4f3.firebasestorage.app",
+      messagingSenderId: "225316681483",
+      appId: "1:225316681483:web:643268a27f339fbb5bd40e",
+      measurementId: "G-D2PRXVVP2N"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const tableBody = document.getElementById("complaintsBody");
+
+    function loadComplaints() {
+      const complaintsRef = ref(db, "complaints/");
+      tableBody.innerHTML = "<tr><td colspan='5' style='text-align:center;'>Loading complaints...</td></tr>";
+
+      onValue(complaintsRef, (snapshot) => {
+        const data = snapshot.val();
+        tableBody.innerHTML = ""; // Clear previous rows
+
+        if (data) {
+          Object.values(data).forEach((complaint) => {
+            const row = `
+              <tr>
+                <td>${complaint.name}</td>
+                <td>${complaint.email}</td>
+                <td>${complaint.category}</td>
+                <td>${complaint.complaint}</td>
+                <td>${complaint.time}</td>
+              </tr>
+            `;
+            tableBody.innerHTML += row;
+          });
+        } else {
+          tableBody.innerHTML = "<tr><td colspan='5' style='text-align:center;'>No complaints found.</td></tr>";
+        }
+      });
+    }
+
+    // Load on page open
+    loadComplaints();
+
+    // Refresh button
+    document.getElementById("refreshBtn").addEventListener("click", loadComplaints);
+  </script>
+</body>
+</html>

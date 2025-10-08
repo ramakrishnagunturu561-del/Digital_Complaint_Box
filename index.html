@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Complaint Box</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #007bff, #00c6ff);
+      color: #333;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.3);
+      width: 400px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #007bff;
+    }
+
+    label {
+      font-weight: bold;
+      display: block;
+      margin-top: 10px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 15px;
+    }
+
+    button {
+      width: 100%;
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 5px;
+      margin-top: 15px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    .msg {
+      margin-top: 15px;
+      text-align: center;
+      color: green;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Digital Complaint Box</h2>
+    <form id="complaintForm">
+      <label for="name">Full Name:</label>
+      <input type="text" id="name" required>
+
+      <label for="email">Email:</label>
+      <input type="email" id="email" required>
+
+      <label for="category">Sector:</label>
+      <select id="category" required>
+        <option value="">Select Sector</option>
+        <option>Railways</option>
+        <option>Schools</option>
+        <option>Buses</option>
+        <option>Registration Offices</option>
+        <option>Hospitals</option>
+        <option>Municipal Services</option>
+        <option>Electricity Board</option>
+        <option>Water Supply</option>
+      </select>
+
+      <label for="complaint">Complaint:</label>
+      <textarea id="complaint" rows="4" required></textarea>
+
+      <button type="submit">Submit Complaint</button>
+      <div class="msg" id="msg"></div>
+    </form>
+  </div>
+
+  <script type="module">
+    // Import Firebase SDKs
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getDatabase, ref, push } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-analytics.js";
+
+    // Your Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyAhP7slC5m4JABxlkKI-Xqlcvanf-DAtB8",
+      authDomain: "digital-complaint-box-cf4f3.firebaseapp.com",
+      databaseURL: "https://digital-complaint-box-cf4f3-default-rtdb.firebaseio.com",
+      projectId: "digital-complaint-box-cf4f3",
+      storageBucket: "digital-complaint-box-cf4f3.firebasestorage.app",
+      messagingSenderId: "225316681483",
+      appId: "1:225316681483:web:643268a27f339fbb5bd40e",
+      measurementId: "G-D2PRXVVP2N"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const analytics = getAnalytics(app);
+
+    // Handle form submission
+    document.getElementById("complaintForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById("name").value;
+      const email = document.getElementById("email").value;
+      const category = document.getElementById("category").value;
+      const complaint = document.getElementById("complaint").value;
+
+      // Save to Firebase Database
+      push(ref(db, "complaints/"), {
+        name,
+        email,
+        category,
+        complaint,
+        time: new Date().toLocaleString()
+      })
+      .then(() => {
+        document.getElementById("msg").innerText = "✅ Complaint submitted successfully!";
+        document.getElementById("complaintForm").reset();
+      })
+      .catch((error) => {
+        alert("❌ Error: " + error.message);
+      });
+    });
+  </script>
+</body>
+</html>
